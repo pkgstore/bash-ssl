@@ -51,7 +51,7 @@ function _success() {
 function _key() {
   _title "--- [SSL] GENERATING A KEY FILE: '${CN}'"
   [[ ! -d "${SRC_DIR}/${CA_I}/key/${CN}" ]] && mkdir "${SRC_DIR}/${CA_I}/key/${CN}"
-  openssl ecparam -genkey -name 'prime256v1' | openssl ec -out "${SRC_DIR}/${CA_I}/key/${CN}/${CN}.key" \
+  openssl ecparam -genkey -name 'secp384r1' | openssl ec -out "${SRC_DIR}/${CA_I}/key/${CN}/${CN}.key" \
     && chmod 400 "${SRC_DIR}/${CA_I}/key/${CN}/${CN}.key" \
     && _success
 }
