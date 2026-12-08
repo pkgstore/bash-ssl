@@ -63,7 +63,7 @@ function _title() {
 function _key() {
   case "${1}" in
     'ecc') openssl ecparam -noout -genkey -name 'secp384r1' -out "${CN}.${1}.key" ;;
-    'rsa') openssl genrsa -out "${CN}.${1}.key" 2048 ;;
+    'rsa') openssl genrsa -out "${CN}.${1}.key" 3072 ;;
     *) echo "'TYPE' does not exist!"; exit 1 ;;
   esac
 }
