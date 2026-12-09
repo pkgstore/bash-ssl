@@ -48,32 +48,36 @@ function _success() {
 }
 
 function _crt() {
+  local dir; dir="${SRC_DIR}/${CA_I}/crt/${CN}"
   _title "--- [SSL] GENERATING A CRT FILE: '${CN}'"
-  [[ ! -d "${SRC_DIR}/${CA_I}/crt/${CN}" ]] && mkdir "${SRC_DIR}/${CA_I}/crt/${CN}"
+  [[ ! -d "${dir}" ]] && mkdir "${dir}"
   openssl ca -config "${SRC_DIR}/${CA_I}.ini" -days "${DAYS}" -extensions "${EXT}" -notext \
-    -in "${CSR}" -out "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" \
-    && chmod 444 "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" \
+    -in "${CSR}" -out "${dir}/${CN}.crt" \
+    && { [[ -f "${dir}/${CN}.crt" ]] && chmod 444 "${dir}/${CN}.crt"; } \
     && _success
 }
 
 function _verify() {
+  local dir; dir="${SRC_DIR}/${CA_I}/crt"
   _title "--- [SSL] VERIFICATION: '${CN}'"
-  openssl verify -CAfile "${SRC_DIR}/${CA_I}/crt/${CA_I}.chain.crt" "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" \
+  openssl verify -CAfile "${dir}/${CA_I}.chain.crt" "${dir}/${CN}/${CN}.crt" \
     && _success
 }
 
 function _chain() {
+  local dir; dir="${SRC_DIR}/${CA_I}/crt"
   _title "--- [SSL-CA] GENERATING A CHAIN FILE"
-  cat "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" "${SRC_DIR}/${CA_I}/crt/${CA_I}.chain.crt" \
-    > "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.chain.crt" \
-    && chmod 444 "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.chain.crt" \
+  cat "${dir}/${CN}/${CN}.crt" "${dir}/${CA_I}.chain.crt" \
+    > "${dir}/${CN}/${CN}.chain.crt" \
+    && chmod 444 "${dir}/${CN}/${CN}.chain.crt" \
     && _success
 }
 
 function _info() {
+  local dir; dir="${SRC_DIR}/${CA_I}/crt/${CN}"
   _title "--- [SSL] GENERATING A INFO FILE: '${CN}'"
-  openssl x509 -noout -text -in "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" \
-    > "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt.info" \
+  openssl x509 -noout -text -in "${dir}/${CN}.crt" \
+    > "${dir}/${CN}.crt.info" \
     && _success
 }
 

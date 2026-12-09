@@ -41,10 +41,10 @@ function _success() {
 }
 
 function _revoke() {
-  local d=('crt' 'csr' 'key' 'pfx')
+  local dir; dir=('crt' 'csr' 'key' 'pfx')
   _title "--- [SSL] CERTIFICATE REVOCATION: '${CERT}'"
   openssl ca -config "${SRC_DIR}/${1}" -revoke "${SRC_DIR}/${CA_I}/crt/${2}/${2}.crt" \
-    && for i in "${d[@]}"; do mv "${SRC_DIR}/${CA_I}/${i}/${2}" "${SRC_DIR}/${CA_I}/${i}/${2}.R"; done
+    && for i in "${dir[@]}"; do mv "${SRC_DIR}/${CA_I}/${i}/${2}" "${SRC_DIR}/${CA_I}/${i}/${2}.R"; done
 }
 
 function _crl() {

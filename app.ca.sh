@@ -180,8 +180,8 @@ EOF
 
 function _struct() {
   _title "--- [SSL-CA/${1^^}] CREATING A STRUCTURE"
-  local d=('crl' 'crt' 'crt.new' 'csr' 'key' 'pfx')
-  for i in "${d[@]}"; do mkdir -p "${SRC_DIR}/${1}/${i}"; done \
+  local dir; dir=('crl' 'crt' 'crt.new' 'csr' 'key' 'pfx')
+  for i in "${dir[@]}"; do mkdir -p "${SRC_DIR}/${1}/${i}"; done \
     && chmod 700 "${SRC_DIR}/${1}/key" \
     && touch "${SRC_DIR}/${1}/index.txt" \
     && echo '1000' > "${SRC_DIR}/${1}/serial" \

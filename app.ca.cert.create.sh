@@ -49,74 +49,90 @@ function _success() {
 }
 
 function _key() {
+  local dir; dir="${SRC_DIR}/${CA_I}/key/${CN}"
   _title "--- [SSL] GENERATING A KEY FILE: '${CN}'"
-  [[ ! -d "${SRC_DIR}/${CA_I}/key/${CN}" ]] && mkdir "${SRC_DIR}/${CA_I}/key/${CN}"
-  openssl ecparam -genkey -name 'secp384r1' | openssl ec -out "${SRC_DIR}/${CA_I}/key/${CN}/${CN}.key" \
-    && chmod 400 "${SRC_DIR}/${CA_I}/key/${CN}/${CN}.key" \
+  [[ ! -d "${dir}" ]] && mkdir "${dir}"
+  openssl ecparam -genkey -name 'secp384r1' | openssl ec -out "${dir}/${CN}.key" \
+    && { [[ -f "${dir}/${CN}.key" ]] && chmod 400 "${dir}/${CN}.key"; } \
     && _success
 }
 
 function _csr() {
+  local dir_key; dir_key="${SRC_DIR}/${CA_I}/key/${CN}"
+  local dir_csr; dir_csr="${SRC_DIR}/${CA_I}/csr/${CN}"
   _title "--- [SSL] GENERATING A CSR FILE: '${CN}'"
-  [[ ! -d "${SRC_DIR}/${CA_I}/csr/${CN}" ]] && mkdir "${SRC_DIR}/${CA_I}/csr/${CN}"
+  [[ ! -d "${dir_csr}" ]] && mkdir "${dir_csr}"
   openssl req -config "${SRC_DIR}/${CA_I}.ini" -new -addext "subjectAltName = ${SAN}" \
-    -key "${SRC_DIR}/${CA_I}/key/${CN}/${CN}.key" -out "${SRC_DIR}/${CA_I}/csr/${CN}/${CN}.csr" \
+    -key "${dir_key}/${CN}.key" -out "${dir_csr}/${CN}.csr" \
     && _success
 }
 
 function _crt() {
+  local dir_crt="${SRC_DIR}/${CA_I}/crt/${CN}"
+  local dir_csr; dir_csr="${SRC_DIR}/${CA_I}/csr/${CN}"
   _title "--- [SSL] GENERATING A CRT FILE: '${CN}'"
-  [[ ! -d "${SRC_DIR}/${CA_I}/crt/${CN}" ]] && mkdir "${SRC_DIR}/${CA_I}/crt/${CN}"
+  [[ ! -d "${dir_crt}" ]] && mkdir "${dir_crt}"
   openssl ca -config "${SRC_DIR}/${CA_I}.ini" -days "${DAYS}" -extensions "${EXT}" -notext \
-    -in "${SRC_DIR}/${CA_I}/csr/${CN}/${CN}.csr" -out "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" \
-    && chmod 444 "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" \
+    -in "${dir_csr}/${CN}.csr" -out "${dir_crt}/${CN}.crt" \
+    && { [[ -f "${dir_crt}/${CN}.crt" ]] && chmod 444 "${dir_crt}/${CN}.crt"; } \
     && _success
 }
 
 function _verify() {
+  local dir; dir="${SRC_DIR}/${CA_I}/crt"
   _title "--- [SSL] VERIFICATION: '${CN}'"
-  openssl verify -CAfile "${SRC_DIR}/${CA_I}/crt/${CA_I}.chain.crt" "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" \
+  openssl verify -CAfile "${dir}/${CA_I}.chain.crt" "${dir}/${CN}/${CN}.crt" \
     && _success
 }
 
 function _chain() {
+  local dir; dir="${SRC_DIR}/${CA_I}/crt"
   _title "--- [SSL-CA] GENERATING A CHAIN FILE: '${CN}'"
-  cat "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" "${SRC_DIR}/${CA_I}/crt/${CA_I}.chain.crt" \
-    > "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.chain.crt" \
-    && chmod 444 "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.chain.crt" \
+  cat "${dir}/${CN}/${CN}.crt" "${dir}/${CA_I}.chain.crt" \
+    > "${dir}/${CN}/${CN}.chain.crt" \
+    && { [[ -f "${dir}/${CN}/${CN}.chain.crt" ]] && chmod 444 "${dir}/${CN}/${CN}.chain.crt"; } \
     && _success
 }
 
 function _info() {
+  local dir; dir="${SRC_DIR}/${CA_I}/crt/${CN}"
   _title "--- [SSL] GENERATING A INFO FILE: '${CN}'"
-  openssl x509 -noout -text -in "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" \
-    > "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt.info" \
+  openssl x509 -noout -text -in "${dir}/${CN}.crt" \
+    > "${dir}/${CN}.crt.info" \
     && _success
 }
 
 function _pkcs() {
+  local dir_pfx; dir_pfx="${SRC_DIR}/${CA_I}/pfx/${CN}"
+  local dir_key; dir_key="${SRC_DIR}/${CA_I}/key/${CN}"
+  local dir_crt_i; dir_crt_i="${SRC_DIR}/${CA_I}/crt"
+  local dir_crt_r; dir_crt_r="${SRC_DIR}/${CA_R}/crt"
   _title "--- [SSL] GENERATING A PFX FILE: '${CN}'"
-  [[ ! -d "${SRC_DIR}/${CA_I}/pfx/${CN}" ]] && mkdir "${SRC_DIR}/${CA_I}/pfx/${CN}"
+  [[ ! -d "${dir_pfx}" ]] && mkdir "${dir_pfx}"
   openssl pkcs12 -export \
-    -out "${SRC_DIR}/${CA_I}/pfx/${CN}/${CN}.pfx" \
-    -inkey "${SRC_DIR}/${CA_I}/key/${CN}/${CN}.key" \
-    -in "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" \
-    -certfile "${SRC_DIR}/${CA_I}/crt/${CA_I}.crt" \
-    -certfile "${SRC_DIR}/${CA_R}/crt/${CA_R}.crt" \
-    && chmod 444 "${SRC_DIR}/${CA_I}/pfx/${CN}/${CN}.pfx" \
+    -out "${dir_pfx}/${CN}.pfx" \
+    -inkey "${dir_key}/${CN}.key" \
+    -in "${dir_crt_i}/${CN}/${CN}.crt" \
+    -certfile "${dir_crt_i}/${CA_I}.crt" \
+    -certfile "${dir_crt_r}/${CA_R}.crt" \
+    && { [[ -f "${dir_pfx}/${CN}.pfx" ]] && chmod 444 "${dir_pfx}/${CN}.pfx"; } \
     && _success
 }
 
 function _pkcs_compat() {
+  local dir_pfx; dir_pfx="${SRC_DIR}/${CA_I}/pfx/${CN}"
+  local dir_key; dir_key="${SRC_DIR}/${CA_I}/key/${CN}"
+  local dir_crt_i; dir_crt_i="${SRC_DIR}/${CA_I}/crt"
+  local dir_crt_r; dir_crt_r="${SRC_DIR}/${CA_R}/crt"
   _title "--- [SSL] GENERATING A PFX FILE (COMPATIBILITY): '${CN}'"
-  [[ ! -d "${SRC_DIR}/${CA_I}/pfx/${CN}" ]] && mkdir "${SRC_DIR}/${CA_I}/pfx/${CN}"
-  openssl pkcs12 -export -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 \
-    -out "${SRC_DIR}/${CA_I}/pfx/${CN}/${CN}.compat.pfx" \
-    -inkey "${SRC_DIR}/${CA_I}/key/${CN}/${CN}.key" \
-    -in "${SRC_DIR}/${CA_I}/crt/${CN}/${CN}.crt" \
-    -certfile "${SRC_DIR}/${CA_I}/crt/${CA_I}.crt" \
-    -certfile "${SRC_DIR}/${CA_R}/crt/${CA_R}.crt" \
-    && chmod 444 "${SRC_DIR}/${CA_I}/pfx/${CN}/${CN}.compat.pfx" \
+  [[ ! -d "${dir_pfx}" ]] && mkdir "${dir_pfx}"
+  openssl pkcs12 -export -certpbe 'PBE-SHA1-3DES' -keypbe 'PBE-SHA1-3DES' -macalg 'sha1' \
+    -out "${dir_pfx}/${CN}.compat.pfx" \
+    -inkey "${dir_key}/${CN}.key" \
+    -in "${dir_crt_i}/${CN}/${CN}.crt" \
+    -certfile "${dir_crt_i}/${CA_I}.crt" \
+    -certfile "${dir_crt_r}/${CA_R}.crt" \
+    && { [[ -f "${dir_pfx}/${CN}.compat.pfx" ]] && chmod 444 "${dir_pfx}/${CN}.compat.pfx"; } \
     && _success
 }
 
